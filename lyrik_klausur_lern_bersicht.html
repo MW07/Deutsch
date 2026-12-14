@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lyrik-Klausur • Lernübersicht &amp; Gedichtanalysen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { -webkit-font-smoothing: antialiased; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Interaktive Textstellen-Markierungen in Gedichten */
+        .poem-mark {
+            padding: 1px 4px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .mark-stilmittel {
+            background-color: #f3e8ff;
+            color: #4c1d95;
+            border-bottom-color: #a855f7;
+        }
+        .mark-stilmittel:hover { background-color: #e9d5ff; }
+
+        .mark-form {
+            background-color: #e0f2fe;
+            color: #0c4a6e;
+            border-bottom-color: #0ea5e9;
+        }
+        .mark-form:hover { background-color: #bae6fd; }
+
+        .mark-motiv {
+            background-color: #d1fae5;
+            color: #064e3b;
+            border-bottom-color: #10b981;
+        }
+        .mark-motiv:hover { background-color: #a7f3d0; }
+
+        .poem-mark-active {
+            box-shadow: 0 0 0 2px #4f46e5;
+            font-weight: 500;
+        }
+
+        /* Augenschonender Dark Mode (konsistent über alle Karten, Tabellen & Markierungen) */
+        html.dark body { background-color: #0f172a; color: #e2e8f0; }
+        html.dark aside,
+        html.dark .bg-white { background-color: #1e293b !important; }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/80,
+        html.dark .bg-slate-50\/60,
+        html.dark .bg-slate-50\/50 { background-color: #0f172a !important; }
+        html.dark .bg-slate-100 { background-color: #334155 !important; }
+        html.dark .bg-slate-200\/70 { background-color: #0f172a !important; }
+        html.dark .bg-indigo-50,
+        html.dark .bg-indigo-50\/70 { background-color: rgba(99, 102, 241, 0.16) !important; }
+        html.dark .bg-amber-50,
+        html.dark .bg-amber-50\/70 { background-color: rgba(245, 158, 11, 0.14) !important; }
+        html.dark .bg-emerald-50,
+        html.dark .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.15) !important; }
+        html.dark .bg-rose-50,
+        html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.15) !important; }
+        html.dark .border-slate-200,
+        html.dark .border-slate-100 { border-color: #334155 !important; }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+        html.dark .border-indigo-200,
+        html.dark .border-indigo-100 { border-color: rgba(99, 102, 241, 0.35) !important; }
+        html.dark .text-slate-900 { color: #f8fafc !important; }
+        html.dark .text-slate-800 { color: #e2e8f0 !important; }
+        html.dark .text-slate-700 { color: #cbd5e1 !important; }
+        html.dark .text-slate-600 { color: #94a3b8 !important; }
+        html.dark .text-slate-500 { color: #94a3b8 !important; }
+        html.dark .text-indigo-950,
+        html.dark .text-indigo-900\/80 { color: #e0e7ff !important; }
+        html.dark .text-amber-950\/90,
+        html.dark .text-amber-900 { color: #fef3c7 !important; }
+        html.dark .text-emerald-950,
+        html.dark .text-emerald-900 { color: #d1fae5 !important; }
+        html.dark .text-rose-950 { color: #ffe4e6 !important; }
+        html.dark input,
+        html.dark select { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+
+        html.dark .mark-stilmittel { background-color: rgba(168, 85, 247, 0.28); color: #f3e8ff; border-bottom-color: #c084fc; }
+        html.dark .mark-form { background-color: rgba(14, 165, 233, 0.28); color: #e0f2fe; border-bottom-color: #38bdf8; }
+        html.dark .mark-motiv { background-color: rgba(16, 185, 129, 0.28); color: #d1fae5; border-bottom-color: #34d399; }
+        html.dark .poem-mark-active { box-shadow: 0 0 0 2px #818cf8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message">Kopiert</span>
+        </div>
+    </div>
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- =============================================================== -->
+        <!-- SIDEBAR (DESKTOP) & HEADER (MOBILE)                             -->
+        <!-- =============================================================== -->
+        <aside class="lg:w-64 lg:shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 lg:sticky lg:top-0 lg:h-screen flex flex-col z-30">
+            <div class="p-4 lg:p-5 border-b border-slate-100 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                            Deutsch-Klausur • Lyrik
+                        </span>
+                        <h1 class="text-lg font-bold text-slate-900 tracking-tight mt-1.5 leading-snug">
+                            Heimat &amp; Fremde
+                        </h1>
+                    </div>
+                    <button id="dark-mode-btn" onclick="toggleDarkMode()" title="Hell / Dunkel wechseln" aria-label="Dark Mode umschalten" class="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer shrink-0">
+                        <svg id="dark-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        <svg id="dark-icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Globale Schnellsuche (#17) -->
+                <div class="relative">
+                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <input type="text" id="global-search-input" oninput="handleGlobalSearch()" onfocus="handleGlobalSearch()" placeholder="Schnellsuche (Gedicht, Stilmittel...)" class="w-full pl-8 pr-7 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                    <button id="global-search-clear" onclick="clearGlobalSearch()" aria-label="Suche leeren" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                    <div id="global-search-results" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-72 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+                </div>
+            </div>
+
+            <nav class="flex lg:flex-col gap-1 p-2 lg:p-3 overflow-x-auto no-scrollbar flex-1" aria-label="Hauptnavigation">
+                <button onclick="switchSection('gedichte')" data-section="gedichte" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Gedicht-Analysen
+                </button>
+                <button onclick="switchSection('romantik')" data-section="romantik" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                    Romantik &amp; Epochen
+                </button>
+                <button onclick="switchSection('schreibplan')" data-section="schreibplan" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                    Schreibplan &amp; Sätze
+                </button>
+                <button onclick="switchSection('vergleich')" data-section="vergleich" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                    Gedichtvergleich
+                </button>
+                <button onclick="switchSection('stilmittel')" data-section="stilmittel" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                    Form &amp; Stilmittel
+                </button>
+                <button onclick="switchSection('quiz')" data-section="quiz" class="nav-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Quiz
+                    </span>
+                    <span class="text-[11px] bg-indigo-100 text-indigo-700 font-semibold px-1.5 py-0.5 rounded-md">12</span>
+                </button>
+            </nav>
+
+            <div class="hidden lg:block p-4 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
+                <strong class="text-slate-600 block mb-0.5">Goldene Regel:</strong>
+                Immer Befund → Versbeleg → Wirkung verknüpfen.
+            </div>
+        </aside>
+
+        <!-- =============================================================== -->
+        <!-- HAUPTBEREICH                                                    -->
+        <!-- =============================================================== -->
+        <main class="flex-1 min-w-0">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
+
+                <!-- ======================================================= -->
+                <!-- 1. GEDICHT-ANALYSEN (MIT MARKIERTEN TEXTSTELLEN)        -->
+                <!-- ======================================================= -->
+                <section id="section-gedichte" class="app-section space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Interaktive Gedicht-Analysen</h2>
+                        <p class="text-sm text-slate-500 mt-1">Wähle ein Gedicht aus und klicke auf markierte Textstellen, um Stilmittel, Form und Deutung direkt am Text zu verstehen.</p>
+                    </div>
+
+                    <!-- Gedicht-Auswahl -->
+                    <div id="poem-selector" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+                    <!-- 2-Spalten-Arbeitsbereich -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                        <!-- Linke Spalte: Gedichttext + Markierungs-Steuerung -->
+                        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden lg:sticky lg:top-6">
+                            <div class="p-5 sm:p-6 border-b border-slate-100">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                    <h3 id="poem-title" class="text-xl font-bold text-slate-900"></h3>
+                                    <span id="poem-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700"></span>
+                                </div>
+                                <p id="poem-meta" class="text-xs font-medium text-slate-400"></p>
+                                <p id="poem-summary" class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed"></p>
+                            </div>
+
+                            <!-- Markierungs-Toolbar -->
+                            <div class="px-5 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button onclick="setHighlightFilter('all')" data-filter="all" class="hl-filter-btn text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors cursor-pointer">Alle</button>
+                                    <button onclick="setHighlightFilter('stilmittel')" data-filter="stilmittel" class="hl-filter-btn text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-violet-500"></span>Stilmittel
+                                    </button>
+                                    <button onclick="setHighlightFilter('form')" data-filter="form" class="hl-filter-btn text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-sky-500"></span>Form &amp; Klang
+                                    </button>
+                                    <button onclick="setHighlightFilter('motiv')" data-filter="motiv" class="hl-filter-btn text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors cursor-pointer flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Motiv &amp; Deutung
+                                    </button>
+                                </div>
+                                <button id="toggle-highlights-btn" onclick="toggleHighlights()"></button>
+                            </div>
+
+                            <!-- Gedichttext -->
+                            <div id="poem-text-body" class="p-5 sm:p-6"></div>
+                        </div>
+
+                        <!-- Rechte Spalte: Markierte Stellen & Komplette Analyse -->
+                        <div class="lg:col-span-6 space-y-4">
+                            <div class="bg-slate-200/70 p-1 rounded-xl flex gap-1">
+                                <button id="right-tab-annotations" onclick="setPoemRightTab('annotations')"></button>
+                                <button id="right-tab-full" onclick="setPoemRightTab('full')">Komplette Klausur-Analyse</button>
+                            </div>
+                            <div id="poem-right-content"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- 2. ROMANTIK & EPOCHEN (+ ZEITSTRAHL #13)                -->
+                <!-- ======================================================= -->
+                <section id="section-romantik" class="app-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Romantik &amp; Epochen</h2>
+                            <p class="text-sm text-slate-500 mt-1">Dichter, Werke, historischer Zeitstrahl (1789–1848) und Epochenüberblick.</p>
+                        </div>
+                        <div class="bg-slate-200/70 p-1 rounded-xl inline-flex flex-wrap gap-1 self-start">
+                            <button id="romtab-dichter" onclick="setRomantikTab('dichter')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer">Dichter &amp; Werke</button>
+                            <button id="romtab-zeitstrahl" onclick="setRomantikTab('zeitstrahl')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Zeitstrahl (1789–1848)</button>
+                            <button id="romtab-epochen" onclick="setRomantikTab('epochen')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Alle Epochen</button>
+                        </div>
+                    </div>
+
+                    <div id="sub-romantik-dichter" class="space-y-4">
+                        <div id="romantik-phases" class="space-y-4"></div>
+                    </div>
+
+                    <div id="sub-romantik-zeitstrahl" class="hidden space-y-4">
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 text-xs sm:text-sm text-indigo-950 leading-relaxed">
+                            <strong>Tipp für textexterne Bezüge (AFB III):</strong> Verknüpfe in der Klausur die Stimmung eines Gedichts mit dem historischen Kontext – z. B. Industrialisierung/Aufklärungskritik (Frühromantik) oder Restauration &amp; Zensur nach 1815 (Spätromantik).
+                        </div>
+                        <div id="historical-timeline" class="space-y-3"></div>
+                    </div>
+
+                    <div id="sub-romantik-epochen" class="hidden space-y-4">
+                        <div id="epochen-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- 3. SCHREIBPLAN & FORMULIERUNGSHILFEN                    -->
+                <!-- ======================================================= -->
+                <section id="section-schreibplan" class="app-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Schreibplan &amp; Formulierungshilfen</h2>
+                            <p class="text-sm text-slate-500 mt-1">Schritt-für-Schritt-Aufbau für die Klausur und fertige Satzbausteine zum Kopieren.</p>
+                        </div>
+                        <div class="bg-slate-200/70 p-1 rounded-xl inline-flex gap-1 self-start">
+                            <button id="subtab-plan" onclick="setSchreibplanTab('plan')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer">Schreibplan</button>
+                            <button id="subtab-formulierungen" onclick="setSchreibplanTab('formulierungen')" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Formulierungshilfen</button>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Tab: Schreibplan -->
+                    <div id="sub-schreibplan" class="space-y-5">
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-sm font-semibold text-indigo-950">Dreischritt im Hauptteil</h3>
+                                <p class="text-sm text-indigo-900/80 mt-0.5">
+                                    <strong>1. Befund (Was?)</strong> → <strong>2. Beleg (Zitat/Vers)</strong> → <strong>3. Deutung (Wirkung/Funktion)</strong>.
+                                </p>
+                            </div>
+                            <div class="bg-white border border-indigo-200 rounded-xl px-3.5 py-2 flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+                                <span class="text-xs font-medium text-slate-500">Checkliste:</span>
+                                <span id="checklist-progress" class="text-sm font-bold text-indigo-600">0 / 10</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">1. Einleitung</span>
+                                <ul class="space-y-2.5 text-sm text-slate-600">
+                                    <li><label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600"><span><strong>Basisdaten:</strong> Textsorte, Titel, Autor/in, Jahr und Thema.</span></label></li>
+                                    <li><label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600"><span><strong>Form knapp:</strong> Strophen, Verse, Reimschema, Metrum, Kadenzen.</span></label></li>
+                                    <li><label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600"><span><strong>Inhalt strophenweise:</strong> Innere &amp; äußere Situation des lyrischen Ichs (Pronomen beachten).</span></label></li>
+                                    <li><label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600"><span><strong>Erste Deutungshypothese</strong> klar formulieren.</span></label></li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4">
+                                <div class="space-y-2.5">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-600">Überleitung</span>
+                                    <p class="text-sm text-slate-600 leading-relaxed">Verbinde Einleitung und Hauptteil sauber und greife direkt den Schwerpunkt der Aufgabenstellung auf (z. B. Heimat &amp; Fremde).</p>
+                                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs text-slate-700 italic leading-relaxed">
+                                        „Im Folgenden soll das Gedicht im Hinblick auf die Darstellung von Heimat und Fremde sowie die Bedeutung der sprachlichen Bilder untersucht werden.“
+                                    </div>
+                                </div>
+                                <label class="flex items-start gap-2.5 text-sm text-slate-600 pt-3 border-t border-slate-100 cursor-pointer">
+                                    <input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600">
+                                    <span>Klare Überleitung zum Hauptteil eingeplant.</span>
+                                </label>
+                            </div>
+
+                            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs md:col-span-2 space-y-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">2. Hauptteil (Kernstück)</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <label class="bg-slate-50 rounded-xl p-4 border border-slate-100 flex items-start gap-2.5 cursor-pointer">
+                                        <input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600">
+                                        <div>
+                                            <div class="text-sm font-semibold text-slate-900">Form &amp; Inhalt</div>
+                                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Regelmäßigkeit vs. Brüche (Metrum, Reim, Enjambement) deuten + Stimmung benennen.</p>
+                                        </div>
+                                    </label>
+                                    <label class="bg-slate-50 rounded-xl p-4 border border-slate-100 flex items-start gap-2.5 cursor-pointer">
+                                        <input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600">
+                                        <div>
+                                            <div class="text-sm font-semibold text-slate-900">Sprache &amp; Funktion</div>
+                                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Sprachbilder, Stilmittel, Wortfelder (Verben/Adjektive) und Syntax (Parataxe/Hypotaxe, Tempus).</p>
+                                        </div>
+                                    </label>
+                                    <label class="bg-slate-50 rounded-xl p-4 border border-slate-100 flex items-start gap-2.5 cursor-pointer">
+                                        <input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600">
+                                        <div>
+                                            <div class="text-sm font-semibold text-slate-900">Textexterne Bezüge</div>
+                                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">Einordnung in Epoche (Romantik-Motive), historischen Kontext oder Werkzusammenhang.</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs md:col-span-2 space-y-3">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">3. Schluss</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-slate-600">
+                                    <label class="flex items-start gap-2.5 cursor-pointer">
+                                        <input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600">
+                                        <span><strong>Ergebnisse bündeln:</strong> Kernaussage und Gesamtwirkung knapp zusammenfassen (keine neuen Zitate!).</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer">
+                                        <input type="checkbox" onchange="updateChecklist()" class="study-check mt-1 rounded border-slate-300 text-indigo-600">
+                                        <span><strong>Deutungshypothese prüfen:</strong> Begründen, ob sie bestätigt, differenziert oder korrigiert wird.</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Tab: Formulierungshilfen -->
+                    <div id="sub-formulierungen" class="hidden space-y-4">
+                        <p class="text-xs text-slate-500">Klicke auf einen Satzbaustein, um ihn direkt in die Zwischenablage zu kopieren.</p>
+                        <div id="formulierungen-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                    </div>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- 4. GEDICHTVERGLEICH (+ SPLIT-SCREEN #14)                -->
+                <!-- ======================================================= -->
+                <section id="section-vergleich" class="app-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Gedichtvergleich</h2>
+                            <p class="text-sm text-slate-500 mt-1">Vergleiche zwei beliebige Gedichte direkt nebeneinander oder übe die Klausuraufgabe.</p>
+                        </div>
+                        <div class="bg-slate-200/70 p-1 rounded-xl inline-flex gap-1 self-start">
+                            <button id="vergtab-split" onclick="setVergleichTab('split')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer">Split-Screen (2 Gedichte)</button>
+                            <button id="vergtab-aufgabe" onclick="setVergleichTab('aufgabe')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Methoden &amp; Klausuraufgabe</button>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Tab: Direkter Split-Screen-Vergleich (#14) -->
+                    <div id="sub-vergleich-split" class="space-y-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+                                <select id="split-select-left" onchange="renderSplitComparison()" class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 flex-1"></select>
+                                <span class="text-xs font-bold text-slate-400 text-center">vs.</span>
+                                <select id="split-select-right" onchange="renderSplitComparison()" class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 flex-1"></select>
+                            </div>
+                            <button id="split-hl-toggle" onclick="toggleSplitHighlights()" class="text-xs font-medium px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer shrink-0">
+                                Markierungen: Ein
+                            </button>
+                        </div>
+                        <div id="split-comparison-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"></div>
+                    </div>
+
+                    <!-- Sub-Tab: Methoden & Klausuraufgabe -->
+                    <div id="sub-vergleich-aufgabe" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-sm font-semibold text-slate-900">Lineare Methode</h3>
+                                <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Nacheinander</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-3">Erst Text 1 analysieren, dann Text 2 für sich analysieren, im 3. Teil vergleichen.</p>
+                            <div class="mt-auto pt-3 border-t border-slate-100 space-y-1 text-xs">
+                                <p class="text-emerald-700"><strong>+</strong> Guter Überblick, einfach gliederbar.</p>
+                                <p class="text-rose-700"><strong>–</strong> Gefahr von Wiederholungen.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-indigo-200 rounded-2xl p-5 shadow-xs flex flex-col ring-1 ring-indigo-50">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-sm font-semibold text-slate-900">Diachrone Methode</h3>
+                                <span class="text-xs bg-indigo-50 text-indigo-700 font-medium px-2 py-0.5 rounded-full">Klausur-Favorit</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-3">Text 1 vollständig analysieren; Text 2 <strong>nur noch im direkten Vergleich</strong> zu Text 1 untersuchen.</p>
+                            <div class="mt-auto pt-3 border-t border-slate-100 space-y-1 text-xs">
+                                <p class="text-emerald-700"><strong>+</strong> Kaum Doppelungen, klar fokussiert.</p>
+                                <p class="text-rose-700"><strong>–</strong> Gute Gliederung vorab nötig.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-sm font-semibold text-slate-900">Synchrone Methode</h3>
+                                <span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">Für Geübte</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-3">Beide Texte von Beginn an Aspekt für Aspekt direkt miteinander vergleichen.</p>
+                            <div class="mt-auto pt-3 border-t border-slate-100 space-y-1 text-xs">
+                                <p class="text-emerald-700"><strong>+</strong> Analytisch dicht, keine Doppelungen.</p>
+                                <p class="text-rose-700"><strong>–</strong> Erfordert sehr genaue Vorarbeit.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Beispiel-Klausuraufgabe</span>
+                                <p class="text-sm text-slate-700 mt-1">
+                                    Interpretieren Sie <em>„Der irre Spielmann“</em> (Eichendorff) hinsichtlich Heimat &amp; Fremde und vergleichen Sie es hinsichtlich des Reisens mit <em>„Mut!“</em> (Müller).
+                                </p>
+                                <div class="flex flex-wrap gap-2 mt-3">
+                                    <button onclick="jumpToPoem('der-irre-spielmann')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 transition-colors cursor-pointer">Analyse „Der irre Spielmann“ öffnen →</button>
+                                    <button onclick="jumpToPoem('mut')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 transition-colors cursor-pointer">Analyse „Mut!“ öffnen →</button>
+                                </div>
+                            </div>
+                            <button onclick="toggleComparisonHints()" id="toggle-hints-btn" class="self-start sm:self-center text-xs font-semibold px-4 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shrink-0 cursor-pointer">
+                                Lösungshinweise anzeigen
+                            </button>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-3 px-4 w-1/5">Kriterium</th>
+                                            <th class="py-3 px-4 w-2/5">„Der irre Spielmann“ (Eichendorff)</th>
+                                            <th class="py-3 px-4 w-2/5">„Mut!“ (Müller)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <tr>
+                                            <td class="py-3 px-4 font-semibold text-slate-900 align-top">Thema &amp; Motive</td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">Verlust der geborgenen Kindheit/Heimat durch Freiheitsdrang („frevelnder Mut“); Fremde führt zu Schuld, Orientierungslosigkeit und Todessehnsucht.</div></td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">Trotziges Weiterwandern durch den eisigen Winter trotz inneren Schmerzes; Verdrängung („Habe keine Ohren“) und Selbstermächtigung bei Gottverlassenheit.</div></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 font-semibold text-slate-900 align-top">Form</td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">6 Strophen à 4 Verse, Paarreim (aabb), vierhebig gemischt (Jamben/Anapäste), durchgehend männliche Kadenzen → gehetzt, unruhig.</div></td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">3 Strophen à 4 Verse, Kreuzreim (abab), regelmäßiger Trochäus (4-hebig männlich / 3-hebig weiblich) → straff, marschartig.</div></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 font-semibold text-slate-900 align-top">Lyrisches Ich</td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">Verzweifelter, schuldbewusster Außenseiter; warnt das behütete Kind vor dem Aufbruch in die Fremde.</div></td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">Einsamer Wanderer, der sich künstlich Mut zuspricht; nach außen kämpferisch-kalt, um innere Not zu übertönen.</div></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 font-semibold text-slate-900 align-top">Stilmittel</td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">Rhetorische Fragen (Jäger/Wild), Apostrophe („Ach Welt“), Lautmalerei („pfeift“), Metaphern („Blumen zum Strauß“), Vergleich (Ewigkeit „Wie ein Meer“).</div></td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden">Personifikation („Herz spricht“), Ellipsen &amp; Parallelismus (Str. 2), Alliteration („Wind und Wetter“), Ironie („Lustig“), Hyperbel („selber Götter!“).</div></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 font-semibold text-slate-900 align-top">Epoche</td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden"><strong>Romantik</strong> (1815; dunkle Romantik: Spannung zwischen Fernweh, Schuld und Heimweh).</div></td>
+                                            <td class="py-3 px-4 text-slate-600 align-top"><span class="comparison-mask text-slate-300 select-none">• • •</span><div class="comparison-hint hidden"><strong>Spätromantik</strong> (1823/24; Desillusionierung, Kälte, gebrochenes Wandermotiv).</div></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="comparison-placeholder" class="p-4 text-center text-xs text-slate-400 bg-slate-50/60 border-t border-slate-100">
+                                Überlege dir zuerst eigene Stichpunkte und klicke dann oben auf <strong>„Lösungshinweise anzeigen“</strong>.
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- 5. FORM, METRUM & STILMITTEL                            -->
+                <!-- ======================================================= -->
+                <section id="section-stilmittel" class="app-section hidden space-y-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Form, Metrum &amp; Stilmittel</h2>
+                        <p class="text-sm text-slate-500 mt-1">Kompakte Übersicht zu Versmaßen, Reimen, Kadenzen und allen 27 wichtigen Stilmitteln.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between"><span class="font-semibold text-slate-900">Jambus</span><span class="font-mono text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">◡ —</span></div>
+                            <p class="text-xs text-slate-500 mt-1">unbetont – betont</p>
+                            <p class="text-xs font-serif italic text-slate-700 mt-2 bg-slate-50 p-2 rounded-lg">„Es <strong>war</strong>, als <strong>hätt</strong> der <strong>Him</strong>mel...“</p>
+                            <p class="text-xs text-slate-600 mt-2"><strong>Wirkung:</strong> fließend, natürlich, liedhaft.</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between"><span class="font-semibold text-slate-900">Trochäus</span><span class="font-mono text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">— ◡</span></div>
+                            <p class="text-xs text-slate-500 mt-1">betont – unbetont</p>
+                            <p class="text-xs font-serif italic text-slate-700 mt-2 bg-slate-50 p-2 rounded-lg">„<strong>Fliegt</strong> der <strong>Schnee</strong> mir <strong>ins</strong> Ge<strong>sicht</strong>“</p>
+                            <p class="text-xs text-slate-600 mt-2"><strong>Wirkung:</strong> bestimmt, marschartig, ruhig.</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between"><span class="font-semibold text-slate-900">Daktylus</span><span class="font-mono text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md">— ◡ ◡</span></div>
+                            <p class="text-xs text-slate-500 mt-1">betont – unbetont – unbetont</p>
+                            <p class="text-xs font-serif italic text-slate-700 mt-2 bg-slate-50 p-2 rounded-lg">„<strong>Eh</strong>ret die <strong>Frau</strong>en! sie <strong>flech</strong>ten...“</p>
+                            <p class="text-xs text-slate-600 mt-2"><strong>Wirkung:</strong> tänzerisch, schwungvoll.</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between"><span class="font-semibold text-slate-900">Anapäst</span><span class="font-mono text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md">◡ ◡ —</span></div>
+                            <p class="text-xs text-slate-500 mt-1">unbetont – unbetont – betont</p>
+                            <p class="text-xs font-serif italic text-slate-700 mt-2 bg-slate-50 p-2 rounded-lg">„Und es <strong>wal</strong>let und <strong>sie</strong>det...“</p>
+                            <p class="text-xs text-slate-600 mt-2"><strong>Wirkung:</strong> dynamisch, drängend, stürmisch.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                            <h3 class="text-sm font-semibold text-slate-900 mb-3">Reimschemata</h3>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between"><span>Paarreim</span><span class="font-mono font-semibold text-indigo-600">aabb</span></div>
+                                <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between"><span>Kreuzreim</span><span class="font-mono font-semibold text-indigo-600">abab</span></div>
+                                <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between"><span>Umarmender Reim</span><span class="font-mono font-semibold text-indigo-600">abba</span></div>
+                                <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between"><span>Schweifreim</span><span class="font-mono font-semibold text-indigo-600">aabccb</span></div>
+                                <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between"><span>Halber Kreuzreim</span><span class="font-mono font-semibold text-indigo-600">abcb</span></div>
+                                <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between"><span>Waise (reimlos)</span><span class="font-mono font-semibold text-slate-400">x</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                            <h3 class="text-sm font-semibold text-slate-900 mb-3">Kadenzen &amp; Fachbegriffe</h3>
+                            <ul class="space-y-2 text-xs text-slate-600 leading-relaxed">
+                                <li><strong class="text-slate-800">Männliche (stumpfe) Kadenz:</strong> Vers endet auf <em>betonter</em> Silbe („Hut“) → bestimmt, abgeschlossen.</li>
+                                <li><strong class="text-slate-800">Weibliche (klingende) Kadenz:</strong> Vers endet auf <em>unbetonter</em> Silbe („herunter“) → weich, offen.</li>
+                                <li><strong class="text-slate-800">Enjambement &amp; Zäsur:</strong> Zeilensprung über Versende vs. Einschnitt im Vers.</li>
+                                <li><strong class="text-slate-800">Denotat vs. Konnotat:</strong> Wörtliche Grundbedeutung vs. mitschwingende Assoziationen.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Stilmittel-Lexikon (27 Begriffe)</h3>
+                            <input type="text" id="stilmittel-search" oninput="filterStilmittel()" placeholder="Suchen (z. B. Metapher, Synästhesie)..." class="text-sm px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 w-full sm:w-72">
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-3 px-4">Stilmittel</th>
+                                            <th class="py-3 px-4">Definition</th>
+                                            <th class="py-3 px-4">Beispiel</th>
+                                            <th class="py-3 px-4">Wirkung</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="stilmittel-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ======================================================= -->
+                <!-- 6. QUIZ & STILMITTEL-DETEKTIV (#15)                     -->
+                <!-- ======================================================= -->
+                <section id="section-quiz" class="app-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Quiz &amp; Stilmittel-Detektiv</h2>
+                            <p class="text-sm text-slate-500 mt-1">Teste dein Klausurwissen im Multiple-Choice-Quiz oder erkenne Stilmittel direkt an echten Versen.</p>
+                        </div>
+                        <div class="bg-slate-200/70 p-1 rounded-xl inline-flex gap-1 self-start">
+                            <button id="quiztab-mc" onclick="setQuizMode('mc')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs cursor-pointer">Multiple-Choice (12)</button>
+                            <button id="quiztab-detective" onclick="setQuizMode('detective')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">Stilmittel-Detektiv (10)</button>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Tab: Multiple-Choice-Quiz -->
+                    <div id="sub-quiz-mc" class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setQuizFilter('all')" id="filter-all" class="quiz-filter-btn">Alle Fragen (12)</button>
+                                <button onclick="setQuizFilter('interpretation')" id="filter-interpretation" class="quiz-filter-btn">Interpretation (6)</button>
+                                <button onclick="setQuizFilter('formal')" id="filter-formal" class="quiz-filter-btn">Form &amp; Stilmittel (6)</button>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-1.5 text-sm">
+                                    <span class="text-slate-500">Punkte:</span>
+                                    <span id="quiz-score" class="font-bold text-indigo-600 ml-1">0 / 0</span>
+                                </div>
+                                <button onclick="resetQuiz()" class="text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    Zurücksetzen
+                                </button>
+                            </div>
+                        </div>
+                        <div id="quiz-container" class="space-y-5 max-w-3xl"></div>
+                    </div>
+
+                    <!-- Sub-Tab: Stilmittel-Detektiv (#15) -->
+                    <div id="sub-quiz-detective" class="hidden space-y-5 max-w-3xl">
+                        <div id="detective-container"></div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="data/poems.js"></script>
+    <script src="data/study-data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
